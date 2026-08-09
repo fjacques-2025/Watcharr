@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import PosterImage from "./PosterImage.svelte";
+	import BackButton from "@/lib/generic/BackButton.svelte";
 
 	interface Props {
 		posterSrc?: string;
@@ -12,6 +13,7 @@
 </script>
 
 <div class="content">
+	<BackButton />
 	<div class="details-wrap">
 		<div class="details-container">
 			{#if posterSrc}
