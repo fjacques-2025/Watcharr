@@ -20,6 +20,7 @@
 		type DetailInfoItem,
 	} from "@/lib/content/DetailInfo.svelte";
 	import PageTopCtr from "@/lib/content/PageTopCtr.svelte";
+	import LiveOnStage from "@/lib/live/LiveOnStage.svelte";
 	import { page } from "$app/state";
 	import { PersonFrom } from "./types.js";
 	import type { ComponentProps } from "svelte";
@@ -293,6 +294,11 @@
 				</div>
 			{/snippet}
 		</PageTopCtr>
+
+		<!-- The notebook only links artists to TMDB people. -->
+		{#if pFrom === PersonFrom.TMDB && pId}
+			<LiveOnStage tmdbPersonId={Number(pId)} />
+		{/if}
 
 		{#if creditsError}
 			<Error
