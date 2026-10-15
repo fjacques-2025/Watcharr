@@ -370,6 +370,7 @@
 								bind:watched={credits.credits[i].watched}
 								fluidSize
 								hideIfNotOnList={onMyListFilter}
+								badges={c.jobs}
 							/>
 						{/each}
 					</PosterList>

@@ -288,6 +288,7 @@ func (r *Router) GetPersonCredits(c *gin.Context) {
 			resp.Credits = append(resp.Credits, v.AsMedia())
 		}
 	}
+	labelCredits(resp.Credits, heldJobs(&content), creditType)
 	if err := addedtocontent.AddList(
 		r.wp,
 		userId,
