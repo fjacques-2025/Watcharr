@@ -49,6 +49,14 @@
 	let onMyListFilter = $state(false);
 	let activeCreditType: string | undefined = $state();
 
+	// Every title once, whatever the department. Offered first when there is
+	// more than one department, while the page still opens on the main one.
+	const ALL_CREDITS = "All";
+	const creditTypeOptions = $derived.by(() => {
+		const types = person?.creditTypes ?? [];
+		return types.length > 1 ? [ALL_CREDITS, ...types] : types;
+	});
+
 	let credits: PersonCreditsResponse | undefined = $state();
 	let creditsError: unknown | undefined = $state();
 
@@ -200,13 +208,16 @@
 					`/content/person/${pId}/credits`,
 					{
 						params: {
-							type: type,
+							// No type = every department.
+							type: type === ALL_CREDITS ? undefined : type,
 						},
 					},
 				);
 				credits.credits = credits.credits?.filter(
-					(v, i, a) => a.findIndex((t) => t.ids.tmdb === v.ids.tmdb) === i,
-				); // remove duplicate entries. If an actor has multiple roles in a single movie, it would otherwise show up multiple times
+					(v, i, a) =>
+						a.findIndex((t) => t.ids.tmdb === v.ids.tmdb && t.type === v.type) ===
+						i,
+				); // remove duplicate entries. If an actor has multiple roles in a single movie (or, under All, a title is credited in several departments), it would otherwise show up multiple times. Type too: a film and a show can share a TMDB id.
 			}
 			sortCredits(sortOption);
 		} catch (err) {
@@ -332,7 +343,7 @@
 									}
 								}
 								placeholder="Credit Type"
-								options={person.creditTypes}
+								options={creditTypeOptions}
 								isDropDownItem={false}
 								showActiveElementsInOptions={true}
 								// min-width so when a small entry like "Art" is
