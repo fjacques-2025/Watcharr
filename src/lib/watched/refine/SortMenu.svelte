@@ -58,6 +58,13 @@
 	>
 		{sortToReadable(Sorts.LastFinished)}
 	</button>
+	<!-- Fork: a ticked episode counts too, so shows in progress come up. -->
+	<button
+		class={`plain ${getDirectionClass("LASTWATCHED")}`}
+		onclick={() => sortClicked("LASTWATCHED")}
+	>
+		Last Watched
+	</button>
 	<button
 		class={`plain ${getDirectionClass(Sorts.Rating)}`}
 		onclick={() => sortClicked(Sorts.Rating)}
