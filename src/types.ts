@@ -734,6 +734,8 @@ export enum Sorts {
 	DateAdded = "DATEADDED",
 	LastChanged = "LASTCHANGED",
 	LastFinished = "LASTFIN",
+	// Fork: a ticked episode counts too, so shows in progress come up.
+	LastWatched = "LASTWATCHED",
 	Rating = "RATING",
 	Alphabetical = "ALPHA",
 	DateReleased = "DATERELEASED",

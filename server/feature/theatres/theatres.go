@@ -61,7 +61,7 @@ var dayStore = gocache.New(cacheTTL, 10*time.Minute)
 
 type WatchedProvider interface {
 	GetWatchedItemBySupportedMediaId(
-		userId uint, id uint, t util.SupportedMedia,
+		userId uint, id string, t util.SupportedMedia,
 	) (entity.Watched, error)
 	GetWatchedItemsBySupportedMediaIds(
 		userId uint, c []addedtocontent.IdToTypePair,

@@ -215,8 +215,9 @@
 				);
 				credits.credits = credits.credits?.filter(
 					(v, i, a) =>
-						a.findIndex((t) => t.ids.tmdb === v.ids.tmdb && t.type === v.type) ===
-						i,
+						a.findIndex(
+							(t) => t.ids.tmdb === v.ids.tmdb && t.type === v.type,
+						) === i,
 				); // remove duplicate entries. If an actor has multiple roles in a single movie (or, under All, a title is credited in several departments), it would otherwise show up multiple times. Type too: a film and a show can share a TMDB id.
 			}
 			sortCredits(sortOption);

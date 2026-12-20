@@ -16,7 +16,7 @@ type fakeWatched struct {
 }
 
 func (f fakeWatched) GetWatchedItemBySupportedMediaId(
-	_ uint, _ uint, _ util.SupportedMedia,
+	_ uint, _ string, _ util.SupportedMedia,
 ) (entity.Watched, error) {
 	return entity.Watched{}, errors.New("not used")
 }

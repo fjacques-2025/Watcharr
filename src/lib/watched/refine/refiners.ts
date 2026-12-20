@@ -11,6 +11,8 @@ export function sortToReadable(n: Sorts) {
 			return "Last Changed";
 		case Sorts.LastFinished:
 			return "Last Finished";
+		case Sorts.LastWatched:
+			return "Last Watched";
 		case Sorts.Rating:
 			return "Rating";
 		case Sorts.Alphabetical:
