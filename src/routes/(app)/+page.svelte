@@ -263,11 +263,9 @@
 		align-items: center;
 		gap: 10px 26px;
 		justify-content: center;
-		// Above this row sits the nav's 10px bottom padding then its 20px bottom
-		// margin, which is global and left alone. Reclaim 18 of those 20 so the
-		// list starts right under the bar; adjacent margins collapse, so this
-		// nets out rather than stacking.
-		margin: -18px auto 15px auto;
+		// Right under upstream's page title (Your List, sort and filter), which
+		// now sits between this row and the nav.
+		margin: 6px auto 15px auto;
 
 		.segments {
 			display: flex;

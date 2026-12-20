@@ -517,7 +517,10 @@
 		}
 	}
 
-	li.active .badges {
+	// The details and buttons take the poster over: on hover, and for good
+	// when there is no image to show.
+	li.active .badges,
+	.details-shown .badges {
 		opacity: 0;
 	}
 
