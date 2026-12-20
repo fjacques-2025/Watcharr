@@ -12,8 +12,11 @@ func credit(mediaType string, id int) tmdb.PersonCredit {
 	return tmdb.PersonCredit{ID: id, MediaType: mediaType}
 }
 
+// media is the credit as the handler lists it: through AsMedia, which is what
+// turns TMDB's "movie" into our own media type.
 func media(mediaType string, id int) domain.Media {
-	return domain.Media{Type: domain.MediaType(mediaType), IDs: domain.MediaIDs{TMDB: id}}
+	c := credit(mediaType, id)
+	return c.AsMedia()
 }
 
 // A director who also wrote and produced one film, produced another, and

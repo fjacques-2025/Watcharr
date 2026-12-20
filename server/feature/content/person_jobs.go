@@ -21,8 +21,22 @@ func creditRank(d string) int {
 	return len(creditOrder)
 }
 
-func titleKey(mediaType string, id int) string {
-	return mediaType + "-" + strconv.Itoa(id)
+func titleKey(t domain.MediaType, id int) string {
+	return string(t) + "-" + strconv.Itoa(id)
+}
+
+// creditKey keys a TMDB credit like the Media it becomes, so the two can be
+// matched: AsMedia turns TMDB's "movie" and "tv" into our own media types.
+// Not AsMedia itself, which logs every credit without a release date.
+func creditKey(c *tmdb.PersonCredit) string {
+	t := domain.MediaType(c.MediaType)
+	switch c.MediaType {
+	case "movie":
+		t = domain.MediaTypeTMDBMovie
+	case "tv":
+		t = domain.MediaTypeTMDBShow
+	}
+	return titleKey(t, c.ID)
 }
 
 // heldJobs maps title -> department -> the person's jobs there. TMDB lists a
@@ -43,11 +57,11 @@ func heldJobs(c *tmdb.PersonCombinedCredits) map[string]map[string][]string {
 	}
 	for i := range c.Cast {
 		v := &c.Cast[i]
-		add(titleKey(v.MediaType, v.ID), domain.CreditTypeActing, actingJob(v.Character))
+		add(creditKey(&v.PersonCredit), domain.CreditTypeActing, actingJob(v.Character))
 	}
 	for i := range c.Crew {
 		v := &c.Crew[i]
-		add(titleKey(v.MediaType, v.ID), v.Department, v.Job)
+		add(creditKey(&v.PersonCredit), v.Department, v.Job)
 	}
 	return out
 }
@@ -65,14 +79,14 @@ func labelCredits(credits []domain.Media, held map[string]map[string][]string, c
 	if creditType != "" {
 		seen := map[string]bool{}
 		for i := range credits {
-			for _, j := range held[titleKey(string(credits[i].Type), credits[i].IDs.TMDB)][creditType] {
+			for _, j := range held[titleKey(credits[i].Type, credits[i].IDs.TMDB)][creditType] {
 				seen[j] = true
 			}
 		}
 		mixed = len(seen) > 1
 	}
 	for i := range credits {
-		byDept := held[titleKey(string(credits[i].Type), credits[i].IDs.TMDB)]
+		byDept := held[titleKey(credits[i].Type, credits[i].IDs.TMDB)]
 		depts := make([]string, 0, len(byDept))
 		for d := range byDept {
 			if d != creditType {
