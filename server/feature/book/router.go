@@ -57,6 +57,10 @@ func (r *Router) GetWorkDetails(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
 		return
 	}
+	// Fork: bring a stored copy's title/cover in line with what we show.
+	if err := r.service.RefreshLocalised(content); err != nil {
+		slog.Error("GetBookDetails: Failed to refresh stored book!", "error", err)
+	}
 	contentAsMedia := content.AsMedia()
 	if err := addedtocontent.AddSingularAndList(
 		r.watchedProvider,

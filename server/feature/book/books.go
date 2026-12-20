@@ -95,13 +95,13 @@ func (s *Service) cache(
 
 	c := entity.Book{
 		OLID:          w.ID(),
-		Title:         w.Title,
+		Title:         w.LocalTitle(),
 		Description:   string(w.Description),
 		RatingAverage: w.Search.RatingsAverage,
 		RatingCount:   w.Search.RatingsCount,
 		Subjects:      strings.Join(w.Subjects, "|"),
 	}
-	if coverID := w.FirstCoverID(); coverID != 0 {
+	if coverID := w.LocalCoverID(); coverID != 0 {
 		c.OLCoverID = &coverID
 	}
 	// Release Date.
@@ -123,6 +123,40 @@ func (s *Service) cache(
 	}
 
 	return c, nil
+}
+
+// RefreshLocalised updates a stored book's title and cover when they differ
+// from what we'd now store (fork: books added before titles/covers followed
+// the metadata language kept the work's). Only those columns are written, and
+// the cover is downloaded only when it changed.
+func (s *Service) RefreshLocalised(w openlibrary.WorkResponse) error {
+	var b entity.Book
+	if err := s.db.Where("ol_id = ?", w.ID()).Find(&b).Error; err != nil {
+		return err
+	}
+	if b.ID == 0 {
+		return nil // not in anyone's list
+	}
+	upd := map[string]any{}
+	if t := w.LocalTitle(); t != "" && t != b.Title {
+		upd["title"] = t
+	}
+	if cid := w.LocalCoverID(); cid != 0 && (b.OLCoverID == nil || *b.OLCoverID != cid) {
+		coverUrl := fmt.Sprintf("%v/w/id/%v-L.jpg", openlibrary.CoverBaseUrl, cid)
+		p, err := image.NewSaver(s.db, "books", image.ValidateOptions{}).
+			DownloadAndInsertFromUrl(coverUrl)
+		if err != nil {
+			slog.Error("RefreshLocalised: Failed to cache book cover.", "error", err)
+		} else {
+			upd["ol_cover_id"] = cid
+			upd["cover_id"] = p.ID
+		}
+	}
+	if len(upd) == 0 {
+		return nil
+	}
+	slog.Info("RefreshLocalised: Updating stored book.", "olid", b.OLID, "changes", upd)
+	return s.db.Model(&entity.Book{}).Where("id = ?", b.ID).Updates(upd).Error
 }
 
 func (s *Service) GetOrCache(olid string) (entity.Book, error) {

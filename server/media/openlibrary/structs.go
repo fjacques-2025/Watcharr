@@ -157,9 +157,7 @@ func (t *WorkResponse) AsMedia() domain.Media {
 		Authors:     sm.Authors,
 	}
 	// Fork: prefer the title of an edition in the configured language.
-	if t.Search.LocalTitle != "" {
-		m.Name = t.Search.LocalTitle
-	}
+	m.Name = t.LocalTitle()
 	// Subjects
 	for _, v := range termwhitelist.BookOnlyGenres(t.Subjects) {
 		m.Genres = append(m.Genres, domain.MediaGenre{
@@ -168,12 +166,28 @@ func (t *WorkResponse) AsMedia() domain.Media {
 		})
 	}
 	// ExtPosterPath
-	if t.Search.LocalCoverID > 0 {
-		m.ExtPosterPath = strconv.Itoa(t.Search.LocalCoverID)
-	} else if id := t.FirstCoverID(); id > 0 {
+	if id := t.LocalCoverID(); id > 0 {
 		m.ExtPosterPath = strconv.Itoa(id)
 	}
 	return m
+}
+
+// LocalTitle is the title we show and store: the local edition's when the
+// search found one, else the work's (fork).
+func (t *WorkResponse) LocalTitle() string {
+	if t.Search.LocalTitle != "" {
+		return t.Search.LocalTitle
+	}
+	return t.Title
+}
+
+// LocalCoverID is the cover we show and store: the local edition's when the
+// search found one, else the work's first (fork).
+func (t *WorkResponse) LocalCoverID() int {
+	if t.Search.LocalCoverID > 0 {
+		return t.Search.LocalCoverID
+	}
+	return t.FirstCoverID()
 }
 
 // Gets first valid CoverID.
