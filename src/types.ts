@@ -58,6 +58,7 @@ export type Icon =
 	| "sparkles"
 	| "tag"
 	| "ticket"
+	| "stage"
 	| "lock-closed"
 	| "git-branch"
 	| "website"

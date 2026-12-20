@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
+	import { page } from "$app/state";
 	import tooltip from "../actions/tooltip";
 	import dismissable from "../attachments/dismissable.svelte";
 	import Icon from "../Icon.svelte";
@@ -17,6 +18,17 @@
 	let detailedMenuBtn: HTMLButtonElement | undefined = $state();
 	let tagMenuShown = $state(false);
 	let tagMenuBtn: HTMLButtonElement | undefined = $state();
+
+	// Fork: moving between the nav bar's sections replaces the current page
+	// instead of stacking them, so Back leaves the sections in one step.
+	const sections = ["/discover", "/intheatres", "/live", "/tag"];
+	function inSection(): boolean {
+		const p = page.url.pathname;
+		return sections.some((s) => p === s || p.startsWith(s + "/"));
+	}
+	function goSection(path: "/discover" | "/intheatres" | "/live") {
+		goto(resolve(path), { replaceState: inSection() });
+	}
 </script>
 
 <div class="ctr">
@@ -58,7 +70,7 @@
 		{#if tagMenuShown}
 			<TagMenu
 				onTagClick={(tag) => {
-					goto(resolve(`/tag/${tag.id}`));
+					goto(resolve(`/tag/${tag.id}`), { replaceState: inSection() });
 					tagMenuShown = false;
 				}}
 				showManageBtn={true}
@@ -72,7 +84,7 @@
 	<div>
 		<button
 			class="plain other discover"
-			onclick={() => goto(resolve("/discover"))}
+			onclick={() => goSection("/discover")}
 			use:tooltip={{ text: "Discover", pos: "bot" }}
 		>
 			<Icon i="compass" wh={26} />
@@ -84,7 +96,7 @@
 	<div>
 		<button
 			class="plain other"
-			onclick={() => goto(resolve("/intheatres"))}
+			onclick={() => goSection("/intheatres")}
 			use:tooltip={{ text: "In Theatres", pos: "bot" }}
 		>
 			<Icon i="ticket" wh={24} />
@@ -93,10 +105,10 @@
 	<div>
 		<button
 			class="plain other"
-			onclick={() => goto(resolve("/live"))}
+			onclick={() => goSection("/live")}
 			use:tooltip={{ text: "Live shows", pos: "bot" }}
 		>
-			<Icon i="calendar" wh={24} />
+			<Icon i="stage" wh={24} />
 		</button>
 	</div>
 	<!-- FOLLOWING -->
