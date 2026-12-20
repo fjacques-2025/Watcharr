@@ -233,6 +233,7 @@ func main() {
 
 	tmdbService := tmdb.NewTMDB(cfg.TMDB_KEY, cfg.TMDB_READ_ACCESS_TOKEN, cfg.TMDB_LANG)
 	openLibraryService := openlibrary.New()
+	openLibraryService.Lang = cfg.TMDB_LANG // fork: book titles in that language
 
 	contentService := content.NewService(db, tmdbService)
 	tmdbService.AddContentProvider(contentService)

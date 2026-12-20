@@ -66,7 +66,7 @@ func (s *Service) Search(
 	}
 
 	if r.PreferMyList {
-		if err := s.searchMyList(r.Query, pp, userId, &resp); err != nil {
+		if err := s.searchMyList(r.Query, r.Type, pp, userId, &resp); err != nil {
 			// Silently fail allowing the below searches to try execution
 			slog.Error("Search: searchMyList failed!", "error", err)
 		} else if resp.TotalResults > 0 {
@@ -390,16 +390,34 @@ func (s *Service) searchBook(
 // This function differs to the other search funcs in this service,
 // since it searched our watched table, it already has the watched data,
 // so the controller doesn't need to add watched after this returns any results.
+// Fork: searches of one type only look for that type in the user's list
+// (upstream returned eg a Dune movie from the list for a Books search).
+var myListTypeFor = map[domain.SearchType]util.SupportedMedia{
+	domain.SearchTypeMovie: util.SupportedMediaMovie,
+	domain.SearchTypeShow:  util.SupportedMediaShow,
+	domain.SearchTypeGame:  util.SupportedMediaGame,
+	domain.SearchTypeBook:  util.SupportedMediaBook,
+}
+
 func (s *Service) searchMyList(
 	query string,
+	searchType domain.SearchType,
 	pp util.PaginationParams,
 	userId uint,
 	resp *domain.SearchResponse,
 ) error {
+	wr := domain.WatchedGetPageRequest{}
+	if searchType == domain.SearchTypePerson {
+		// People aren't in the list: go straight to the full search.
+		return nil
+	}
+	if t, ok := myListTypeFor[searchType]; ok {
+		wr.FilterType = []util.SupportedMedia{t}
+	}
 	internalRes, err := s.watchedProvider.GetWatchedPage(
 		userId,
 		pp,
-		domain.WatchedGetPageRequest{},
+		wr,
 		&domain.WatchedGetPageExtraProps{Query: query})
 	if err != nil {
 		slog.Error("searchMyList: Failed to search!", "error", err)

@@ -8,7 +8,8 @@
 	import Spinner from "@/lib/Spinner.svelte";
 	import { req } from "@/lib/util/api";
 	import { isTouch } from "@/lib/util/helpers";
-	import { store } from "@/store.svelte";
+	import { modeOf, store, type WatchedListMode } from "@/store.svelte";
+	import { SearchType } from "@/types";
 	import type {
 		ServerFeatures,
 		Follow,
@@ -29,6 +30,13 @@
 
 	let navEl: HTMLElement | undefined = $state();
 	let mainSearchEl: HTMLInputElement | undefined = $state();
+
+	// Fork: search type matching each home list mode.
+	const searchTypeByMode: Partial<Record<WatchedListMode, SearchType>> = {
+		tv: SearchType.show,
+		movie: SearchType.movie,
+		book: SearchType.book,
+	};
 	let searchTimeout: number;
 	let scroll = window.scrollY;
 
@@ -107,6 +115,12 @@
 			// If we are already on the search page, we can attempt
 			// to keep any existing type filter on the next query.
 			searchParams.set("type", currentSearchType);
+		} else if (page.route?.id !== "/(app)/search") {
+			// Fork: a new search follows the home list's TV/Movies/Books mode
+			// (the search page's filter can still widen it again).
+			const mode = modeOf(store.activeFilters?.type);
+			const modeSearchType = mode && searchTypeByMode[mode];
+			if (modeSearchType) searchParams.set("type", modeSearchType);
 		}
 		// Enable autofocus before running `goto` because on chromium
 		// the .focus() call won't work, even after a timeout.

@@ -31,7 +31,9 @@ export function typeForMode(mode: WatchedListMode): string[] {
  * Derive the current view mode from a type filter, or undefined when the
  * type filter is a combination that no single mode represents.
  */
-function modeOf(type: string[] | undefined): WatchedListMode | undefined {
+export function modeOf(
+	type: string[] | undefined,
+): WatchedListMode | undefined {
 	if (!type?.length) return "all";
 	const mode = type[0] as WatchedListMode;
 	if (type.length === 1 && singleTypeModes.includes(mode)) return mode;

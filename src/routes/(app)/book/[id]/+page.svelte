@@ -20,6 +20,7 @@
 	import ExpandableText from "@/lib/content/ExpandableText.svelte";
 	import { activityRemovedHook } from "@/lib/activity/activity";
 	import Activity from "@/lib/activity/Activity.svelte";
+	import BackButton from "@/lib/generic/BackButton.svelte";
 
 	let { data } = $props();
 
@@ -92,6 +93,7 @@
 	{/if}
 	<div>
 		<div class="content">
+			<BackButton />
 			<div class="details-wrap">
 				<div class="details-container">
 					{#if coverSrc}

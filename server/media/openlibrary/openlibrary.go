@@ -25,7 +25,12 @@ const (
 	CoverBaseUrl string = "https://covers.openlibrary.org"
 )
 
-type OpenLibrary struct{}
+type OpenLibrary struct {
+	// Fork: metadata language (eg "fr-FR", the TMDB_LANG setting). When it
+	// isn't English, searches ask OpenLibrary for an edition in that language,
+	// whose title and cover we prefer over the work's (usually the original).
+	Lang string
+}
 
 func New() *OpenLibrary {
 	return &OpenLibrary{}
@@ -124,8 +129,9 @@ func (o *OpenLibrary) Search(so SearchOptions) (SearchResponse, error) {
 	if !so.Valid() {
 		return *resp, errors.New("request is invalid")
 	}
+	lang := isoLang(o.Lang)
 	cacheKey := cache.CreateCacheKey("Search",
-		so.Query, so.AuthorKey, so.Sort, so.Page, so.PageLimit)
+		so.Query, so.AuthorKey, so.Sort, so.Page, so.PageLimit, lang)
 	if cache.GetCache(Store, cacheKey, &resp) {
 		slog.Debug("Search: Returning cache.")
 		return *resp, nil
@@ -145,8 +151,18 @@ func (o *OpenLibrary) Search(so SearchOptions) (SearchResponse, error) {
 	if so.Sort != "" {
 		p["sort"] = so.Sort
 	}
+	marc := marcLang(lang)
+	if marc != "" {
+		p["lang"] = lang
+		p["fields"] += ",editions,editions.title,editions.language,editions.cover_i"
+	}
 	if err := o.apiRequest("/search.json", p, resp); err != nil {
 		return SearchResponse{}, err
+	}
+	if marc != "" {
+		for i := range resp.Docs {
+			resp.Docs[i].pickLocalEdition(marc)
+		}
 	}
 	resp.TotalPages = util.CalcPageCount(so.PageLimit, resp.Found)
 	Store.Set(cacheKey, resp, time.Hour*24)
@@ -158,7 +174,7 @@ func (o *OpenLibrary) Search(so SearchOptions) (SearchResponse, error) {
 // [Works API]: https://openlibrary.org/dev/docs/api/books
 func (o *OpenLibrary) Work(id string) (WorkResponse, error) {
 	resp := new(WorkResponse)
-	cacheKey := cache.CreateCacheKey("Work", id)
+	cacheKey := cache.CreateCacheKey("Work", id, isoLang(o.Lang))
 	if cache.GetCache(Store, cacheKey, &resp) {
 		slog.Debug("Work: Returning cache.")
 		return *resp, nil

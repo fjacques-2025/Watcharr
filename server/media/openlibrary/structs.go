@@ -32,6 +32,20 @@ type SearchResponseBook struct {
 	RatingsAverage   float64  `json:"ratings_average"`
 	RatingsCount     uint     `json:"ratings_count"`
 	CoverID          int      `json:"cover_i"`
+
+	// Fork: only requested when a non-English language is set. OpenLibrary
+	// puts the edition best matching `lang` first.
+	Editions struct {
+		Docs []struct {
+			Title    string   `json:"title"`
+			Language []string `json:"language"`
+			CoverID  int      `json:"cover_i"`
+		} `json:"docs"`
+	} `json:"editions"`
+	// Fork: title and cover of an edition in the configured language, if any
+	// (filled by pickLocalEdition).
+	LocalTitle   string `json:"-"`
+	LocalCoverID int    `json:"-"`
 }
 
 func (t *SearchResponseBook) AsMedia() domain.Media {
@@ -40,7 +54,7 @@ func (t *SearchResponseBook) AsMedia() domain.Media {
 		IDs: domain.MediaIDs{
 			OL: keyToOLID(t.Key),
 		},
-		Name: t.Title,
+		Name: t.DisplayTitle(),
 		// OL Ratings are out of 5. eg 4.1822/5 - translate this into 84/100.
 		Rating:      uint(rating.Of5to100(t.RatingsAverage)),
 		RatingCount: t.RatingsCount,
@@ -52,7 +66,9 @@ func (t *SearchResponseBook) AsMedia() domain.Media {
 	if d := t.ReleaseDate(); !d.IsZero() {
 		m.ReleaseDate = d
 	}
-	if t.CoverID > 0 {
+	if t.LocalCoverID > 0 {
+		m.ExtPosterPath = strconv.Itoa(t.LocalCoverID)
+	} else if t.CoverID > 0 {
 		m.ExtPosterPath = strconv.Itoa(t.CoverID)
 	}
 	return m
@@ -140,6 +156,10 @@ func (t *WorkResponse) AsMedia() domain.Media {
 		RatingCount: sm.RatingCount,
 		Authors:     sm.Authors,
 	}
+	// Fork: prefer the title of an edition in the configured language.
+	if t.Search.LocalTitle != "" {
+		m.Name = t.Search.LocalTitle
+	}
 	// Subjects
 	for _, v := range termwhitelist.BookOnlyGenres(t.Subjects) {
 		m.Genres = append(m.Genres, domain.MediaGenre{
@@ -148,7 +168,9 @@ func (t *WorkResponse) AsMedia() domain.Media {
 		})
 	}
 	// ExtPosterPath
-	if id := t.FirstCoverID(); id > 0 {
+	if t.Search.LocalCoverID > 0 {
+		m.ExtPosterPath = strconv.Itoa(t.Search.LocalCoverID)
+	} else if id := t.FirstCoverID(); id > 0 {
 		m.ExtPosterPath = strconv.Itoa(id)
 	}
 	return m
