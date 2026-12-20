@@ -18,7 +18,6 @@
 	import { req } from "@/lib/util/api";
 	import Poster from "@/lib/poster/Poster.svelte";
 	import PosterList from "@/lib/poster/PosterList.svelte";
-	import BackButton from "@/lib/generic/BackButton.svelte";
 	import Error from "@/lib/Error.svelte";
 	import infScroll from "@/lib/util/infScroll";
 	import paginatedLoader, {
@@ -266,11 +265,10 @@
 
 <div class="content">
 	<div class="inner">
-		<!-- One row: Back left, scopes right. The page title was dropped — the
-		     scopes already say where you are, and on a phone that row was 4% of the
-		     screen before a single film appeared. -->
+		<!-- One row of scopes. No page title — the scopes already say where you
+		     are, and on a phone that row was 4% of the screen before a single film
+		     appeared. No Back button either: this is a nav-bar section. -->
 		<div class="head">
-			<BackButton />
 			<!-- Scrolls sideways rather than wrapping, so a narrow screen keeps the
 			     row intact instead of spending a second line on it. -->
 			<div class="scopes">
@@ -387,19 +385,8 @@
 		gap: 10px;
 		margin: 0 15px 10px 15px;
 
-		// BackButton carries its own bottom margin for the detail pages; here it
-		// shares a row, so it must not push the row apart. The selector includes
-		// the tag to outrank the component's own rule — at equal specificity the
-		// winner depends on style order.
-		:global(button.back-button) {
-			margin-bottom: 0;
-			flex: 0 0 auto;
-		}
-
-		// Back carries a 2px border the scope buttons don't, so matching their
-		// paddings still left it taller. Pin both to one height instead and
-		// centre the contents — that survives any later padding tweak.
-		:global(button.back-button),
+		// One fixed height with centred contents, so later padding tweaks
+		// can't make the row uneven.
 		.scopes button {
 			display: flex;
 			align-items: center;

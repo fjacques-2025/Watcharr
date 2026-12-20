@@ -3,7 +3,6 @@
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import BackButton from "@/lib/generic/BackButton.svelte";
 	import Error from "@/lib/Error.svelte";
 	import Icon from "@/lib/Icon.svelte";
 	import Spinner from "@/lib/Spinner.svelte";
@@ -137,7 +136,6 @@
 <div class="content">
 	<div class="inner">
 		<div class="head">
-			<BackButton />
 			<h2>Live shows</h2>
 			<a class="btn add" href={resolve("/live/new")}>
 				<Icon i="add" wh={16} /> Add a show
@@ -273,13 +271,6 @@
 		align-items: center;
 		gap: 10px;
 		margin-bottom: 10px;
-
-		// BackButton's own bottom margin is for stacking above content; here
-		// it shares a row.
-		:global(button.back-button) {
-			margin-bottom: 0;
-			flex: 0 0 auto;
-		}
 
 		h2 {
 			min-width: 0;
