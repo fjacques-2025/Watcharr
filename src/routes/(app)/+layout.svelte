@@ -182,7 +182,9 @@
 		if (bigInput) {
 			const b = bigInput.getBoundingClientRect();
 			console.debug("decideOnNavSplit: bigInput width:", b.width);
-			if (b.width <= 45) {
+			// Fork: 120 (upstream 45) — with the nav icons on two lines a phone
+			// left a search box too small to use beside them.
+			if (b.width <= 120) {
 				document.body.classList.add("split-nav");
 				console.debug("decideOnNavSplit: Splitting nav.");
 			} else {
@@ -322,7 +324,9 @@
 		@include nav-blur;
 
 		&:global(.scrolled-down) {
-			top: -110px;
+			// Fork: -200 (upstream -110) — with the nav icons on two lines a
+			// phone's nav is taller, and a strip of it stayed in view.
+			top: -200px;
 		}
 
 		.wrapper {

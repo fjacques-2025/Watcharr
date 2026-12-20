@@ -6,9 +6,22 @@
 	import { store, clearActiveFilters } from "@/store.svelte";
 	import type { Filters } from "@/types";
 
-	interface Props extends Pick<MenuConfig, "trackEl"> {}
+	interface Props extends Pick<MenuConfig, "trackEl"> {
+		/**
+		 * Fork: the home list's type is picked in the nav bar, so its filter
+		 * menu leaves type out (and Clear keeps it).
+		 */
+		hideType?: boolean;
+	}
 
-	let { trackEl }: Props = $props();
+	let { trackEl, hideType = false }: Props = $props();
+
+	let showClear = $derived(
+		hideType
+			? store.activeFilters.status.length > 0 ||
+					Object.keys(store.activeFilters.meta).length > 0
+			: store.hasActiveFilters,
+	);
 
 	function filterClicked(type: Exclude<keyof Filters, "meta">, f: string) {
 		if (store.activeFilters[type]?.includes(f)) {
@@ -25,13 +38,13 @@
 
 <Menu width="200px" {trackEl}>
 	<div class="title">
-		<h4 class="norm sm-caps">type</h4>
-		{#if store.hasActiveFilters}
+		<h4 class="norm sm-caps">{hideType ? "status" : "type"}</h4>
+		{#if showClear}
 			<button
 				class="plain"
 				use:tooltip={{ text: "Clear", pos: "left" }}
 				onclick={() => {
-					clearActiveFilters();
+					clearActiveFilters(hideType);
 					window.scrollTo({ top: 0 });
 				}}
 			>
@@ -39,35 +52,37 @@
 			</button>
 		{/if}
 	</div>
-	<div class="type-filter">
-		<button
-			class:active={store.activeFilters.type.includes("tv")}
-			onclick={() => filterClicked("type", "tv")}
-		>
-			SHOW
-		</button>
-		<button
-			class:active={store.activeFilters.type.includes("movie")}
-			onclick={() => filterClicked("type", "movie")}
-		>
-			MOVIE
-		</button>
-		<button
-			class:active={store.activeFilters.type.includes("book")}
-			onclick={() => filterClicked("type", "book")}
-		>
-			BOOK
-		</button>
-		{#if store.serverFeatures?.games}
+	{#if !hideType}
+		<div class="type-filter">
 			<button
-				class:active={store.activeFilters.type.includes("game")}
-				onclick={() => filterClicked("type", "game")}
+				class:active={store.activeFilters.type.includes("tv")}
+				onclick={() => filterClicked("type", "tv")}
 			>
-				GAME
+				SHOW
 			</button>
-		{/if}
-	</div>
-	<h4 class="norm sm-caps">status</h4>
+			<button
+				class:active={store.activeFilters.type.includes("movie")}
+				onclick={() => filterClicked("type", "movie")}
+			>
+				MOVIE
+			</button>
+			<button
+				class:active={store.activeFilters.type.includes("book")}
+				onclick={() => filterClicked("type", "book")}
+			>
+				BOOK
+			</button>
+			{#if store.serverFeatures?.games}
+				<button
+					class:active={store.activeFilters.type.includes("game")}
+					onclick={() => filterClicked("type", "game")}
+				>
+					GAME
+				</button>
+			{/if}
+		</div>
+		<h4 class="norm sm-caps">status</h4>
+	{/if}
 	<button
 		class={`plain ${store.activeFilters.status.includes("planned") ? "on" : ""}`}
 		onclick={() => filterClicked("status", "planned")}

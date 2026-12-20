@@ -31,8 +31,10 @@
 	import ActiveRefiners from "@/lib/watched/refine/ActiveRefiners.svelte";
 	import {
 		clearActiveFilters,
+		modeOf,
 		setWatchedListMode,
 		store,
+		type WatchedListMode,
 	} from "@/store.svelte";
 	import { type Media, type PaginationResponse } from "@/types";
 	import { onDestroy, untrack } from "svelte";
@@ -89,13 +91,18 @@
 		dataLoader.runFn();
 	}
 
-	// True when the type filter is set to exactly this single media type.
-	function isTypeOnly(t: string): boolean {
-		return (
-			store.activeFilters?.type?.length === 1 &&
-			store.activeFilters.type[0] === t
-		);
+	// Fork: the list always shows one type, picked in the nav bar. Coming back
+	// without one (first visit, an old "All", or types changed on a tag page)
+	// falls back to TV Shows.
+	if (!modeOf(store.activeFilters?.type)) {
+		setWatchedListMode("tv");
 	}
+	const titles: Record<WatchedListMode, string> = {
+		tv: "Your TV Shows",
+		movie: "Your Movies",
+		book: "Your Books",
+	};
+	let mode = $derived(modeOf(store.activeFilters?.type) ?? "tv");
 
 	// NOTE: This effect also handles initial load of data.
 	$effect(() => {
@@ -164,51 +171,20 @@
 </span> -->
 
 <RefinePageTitle
-	title="Your List"
+	title={titles[mode]}
 	totalResults={dataLoader.state.totalResults}
 	hiddenResults={dataLoader.state.hiddenResults}
+	hideTypeFilter
 >
 	{#snippet middle()}
-		<div class="type-toggle">
-			<div class="segments">
-				<button
-					class="plain"
-					data-active={!store.activeFilters?.type?.length}
-					onclick={() => setWatchedListMode("all")}
-				>
-					All
-				</button>
-				<button
-					class="plain"
-					data-active={isTypeOnly("tv")}
-					onclick={() => setWatchedListMode("tv")}
-				>
-					<Icon i="tv" wh={18} /> TV Shows
-				</button>
-				<button
-					class="plain"
-					data-active={isTypeOnly("movie")}
-					onclick={() => setWatchedListMode("movie")}
-				>
-					<Icon i="film" wh={18} /> Movies
-				</button>
-				<button
-					class="plain"
-					data-active={isTypeOnly("book")}
-					onclick={() => setWatchedListMode("book")}
-				>
-					<Icon i="book" wh={18} /> Books
-				</button>
-			</div>
-			<!-- Only what departs from the defaults: the segments already say the
-			     type, and Date Added is what you get unless you choose. -->
-			<ActiveRefiners compact />
-		</div>
+		<!-- Only what departs from the defaults: the title already says the
+		     type, and Date Added is what you get unless you choose. -->
+		<ActiveRefiners compact />
 	{/snippet}
 </RefinePageTitle>
 
 <!-- Up Next is episodes, so only where shows are listed. -->
-{#if !isTypeOnly("movie") && !isTypeOnly("book")}
+{#if mode === "tv"}
 	<div class="up-next">
 		<UpNext />
 	</div>
@@ -237,7 +213,7 @@
 				<button onclick={() => goto(resolve("/import"))}>Import</button>
 			{/if}
 			{#if store.hasActiveFilters}
-				<button onclick={() => clearActiveFilters()}>Clear Filters</button>
+				<button onclick={() => clearActiveFilters(true)}>Clear Filters</button>
 			{/if}
 		</div>
 	{/if}
@@ -268,54 +244,9 @@
 {/if} -->
 
 <style lang="scss">
-	// Breathing room under the title row, which no longer has our type row
-	// below it.
+	// Breathing room under the title row.
 	.up-next {
 		margin-top: 20px;
-	}
-
-	.type-toggle {
-		display: flex;
-		flex-flow: row;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px 14px;
-		justify-content: center;
-
-		.segments {
-			display: flex;
-			flex-flow: row;
-			flex-wrap: wrap;
-			gap: 6px;
-			justify-content: center;
-		}
-
-		button {
-			display: flex;
-			flex-flow: row;
-			align-items: center;
-			gap: 6px;
-			padding: 6px 12px;
-			border-radius: 8px;
-			font-size: 14px;
-			color: $text-color;
-			fill: $text-color;
-			transition:
-				background-color 150ms ease,
-				color 150ms ease,
-				outline 150ms ease;
-
-			&:hover,
-			&[data-active="true"] {
-				color: $bg-color;
-				fill: $bg-color;
-				background-color: $accent-color-hover;
-			}
-
-			&[data-active="true"] {
-				outline: 3px solid $accent-color;
-			}
-		}
 	}
 
 	.empty-list {

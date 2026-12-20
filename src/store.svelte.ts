@@ -18,13 +18,15 @@ type ActiveSort = [Sorts, string | undefined] | [];
 
 export const defaultSort: ActiveSort = [Sorts.DateAdded, "DOWN"];
 
-export type WatchedListMode = "all" | "tv" | "movie" | "book";
+// Fork: the home list always shows one type (no "all" view since the
+// type moved to the nav bar).
+export type WatchedListMode = "tv" | "movie" | "book";
 
-const singleTypeModes: WatchedListMode[] = ["tv", "movie", "book"];
+export const watchedListModes: WatchedListMode[] = ["tv", "movie", "book"];
 
 /** Type filter array for a given view mode. */
 export function typeForMode(mode: WatchedListMode): string[] {
-	return mode === "all" ? [] : [mode];
+	return [mode];
 }
 
 /**
@@ -34,9 +36,8 @@ export function typeForMode(mode: WatchedListMode): string[] {
 export function modeOf(
 	type: string[] | undefined,
 ): WatchedListMode | undefined {
-	if (!type?.length) return "all";
-	const mode = type[0] as WatchedListMode;
-	if (type.length === 1 && singleTypeModes.includes(mode)) return mode;
+	const mode = type?.[0] as WatchedListMode;
+	if (type?.length === 1 && watchedListModes.includes(mode)) return mode;
 	return undefined;
 }
 
@@ -81,9 +82,8 @@ const _store: Store = $state({
 	notifications: [],
 	activeSort: defaultSort,
 	activeFilters: { type: [], status: [], meta: {} },
-	filterModes: { all: [], tv: [], movie: [], book: [] },
+	filterModes: { tv: [], movie: [], book: [] },
 	sortModes: {
-		all: defaultSort,
 		tv: defaultSort,
 		movie: defaultSort,
 		book: defaultSort,
@@ -300,12 +300,21 @@ export const clearAllStores = () => {
 	clearActiveFilters();
 };
 
-export const clearActiveFilters = () => {
-	store.activeFilters = { type: [], status: [], meta: {} };
+/**
+ * Fork: `keepMode` keeps the home list's type (TV/Movies/Books), which the
+ * home filter menu no longer offers to change.
+ */
+export const clearActiveFilters = (keepMode = false) => {
+	const mode = keepMode ? modeOf(store.activeFilters?.type) : undefined;
+	store.activeFilters = {
+		type: mode ? typeForMode(mode) : [],
+		status: [],
+		meta: {},
+	};
 };
 
 /**
- * Switch the watched-list view mode (all/tv/movie), restoring the status
+ * Switch the watched-list view mode (tv/movie/book), restoring the status
  * filter and sort last used in that mode.
  */
 export const setWatchedListMode = (mode: WatchedListMode) => {
@@ -370,7 +379,6 @@ function rehydrateStoreModes() {
 		const fm = localStorage.getItem("filterModes");
 		if (fm) {
 			_store.filterModes = {
-				all: [],
 				tv: [],
 				movie: [],
 				book: [],
@@ -380,7 +388,6 @@ function rehydrateStoreModes() {
 		const sm = localStorage.getItem("sortModes");
 		if (sm) {
 			_store.sortModes = {
-				all: defaultSort,
 				tv: defaultSort,
 				movie: defaultSort,
 				book: defaultSort,

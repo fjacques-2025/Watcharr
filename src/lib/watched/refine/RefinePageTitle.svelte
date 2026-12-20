@@ -10,6 +10,8 @@
 		hiddenResults: number;
 		/** Fork: shown in the middle instead of the active sort/filter chips. */
 		middle?: Snippet;
+		/** Fork: leave type out of the filter menu (see FilterMenu). */
+		hideTypeFilter?: boolean;
 	}
 
 	let {
@@ -17,6 +19,7 @@
 		totalResults,
 		hiddenResults,
 		middle: middleOverride,
+		hideTypeFilter = false,
 	}: Props = $props();
 
 	let countBadge = $derived.by(() => {
@@ -37,6 +40,6 @@
 		{/if}
 	{/snippet}
 	{#snippet right()}
-		<PageRefine />
+		<PageRefine hideType={hideTypeFilter} />
 	{/snippet}
 </PageTitle>

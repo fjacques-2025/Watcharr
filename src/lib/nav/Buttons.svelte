@@ -9,6 +9,13 @@
 	import DetailedMenu from "./DetailedMenu.svelte";
 	import FaceMenu from "./FaceMenu.svelte";
 	import FollowingMenu from "./FollowingMenu.svelte";
+	import {
+		modeOf,
+		setWatchedListMode,
+		store,
+		type WatchedListMode,
+	} from "@/store.svelte";
+	import type { Icon as IconName } from "@/types";
 
 	let faceMenuShown = $state(false);
 	let faceMenuBtn: HTMLButtonElement | undefined = $state();
@@ -29,140 +36,192 @@
 	function goSection(path: "/discover" | "/intheatres" | "/live") {
 		goto(resolve(path), { replaceState: inSection() });
 	}
+	function isAt(s: string): boolean {
+		const p = page.url.pathname;
+		return p === s || p.startsWith(s + "/");
+	}
+
+	// The home list's types, now picked here rather than on the page.
+	const listModes: {
+		mode: WatchedListMode;
+		label: string;
+		icon: IconName;
+		wh: number;
+	}[] = [
+		{ mode: "tv", label: "TV Shows", icon: "tv", wh: 24 },
+		{ mode: "movie", label: "Movies", icon: "film", wh: 24 },
+		{ mode: "book", label: "Books", icon: "book", wh: 24 },
+	];
+	let onHome = $derived(page.url.pathname === "/");
+	let currentMode = $derived(modeOf(store.activeFilters?.type));
+	function goListMode(m: WatchedListMode) {
+		if (!onHome || currentMode !== m) setWatchedListMode(m);
+		if (!onHome) {
+			goto(resolve("/"), { replaceState: inSection() });
+		}
+		window.scrollTo({ top: 0 });
+	}
 </script>
 
 <div class="ctr">
-	<div
-		{@attach detailedMenuShown &&
-			dismissable(() => (detailedMenuShown = false))}
-	>
-		<button
-			class="plain other detailedView"
-			onclick={() => {
-				detailedMenuShown = !detailedMenuShown;
-			}}
-			use:tooltip={{
-				text: "Detailed View",
-				pos: "bot",
-				condition: !detailedMenuShown,
-			}}
-			bind:this={detailedMenuBtn}
-		>
-			<Icon i="eye" />
-		</button>
-		{#if detailedMenuShown}
-			<DetailedMenu trackEl={detailedMenuBtn} offsetPosForScroll={false} />
-		{/if}
+	<!-- Fork: two groups. Pages (left) take you somewhere — the list's
+	     TV/Movies/Books, then the other sections; menus (right) open a popup.
+	     They share a row when there's room and stack on narrow screens. -->
+	<div class="group pages">
+		{#each listModes as m (m.mode)}
+			<div>
+				<button
+					class="plain other"
+					data-active={onHome && currentMode === m.mode}
+					onclick={() => goListMode(m.mode)}
+					use:tooltip={{ text: m.label, pos: "bot" }}
+				>
+					<Icon i={m.icon} wh={m.wh} />
+				</button>
+			</div>
+		{/each}
+		<div>
+			<button
+				class="plain other discover"
+				data-active={isAt("/discover")}
+				onclick={() => goSection("/discover")}
+				use:tooltip={{ text: "Discover", pos: "bot" }}
+			>
+				<Icon i="compass" wh={26} />
+			</button>
+		</div>
+		<div>
+			<button
+				class="plain other"
+				data-active={isAt("/intheatres")}
+				onclick={() => goSection("/intheatres")}
+				use:tooltip={{ text: "In Theatres", pos: "bot" }}
+			>
+				<Icon i="ticket" wh={24} />
+			</button>
+		</div>
+		<div>
+			<button
+				class="plain other"
+				data-active={isAt("/live")}
+				onclick={() => goSection("/live")}
+				use:tooltip={{ text: "Live shows", pos: "bot" }}
+			>
+				<Icon i="stage" wh={24} />
+			</button>
+		</div>
 	</div>
-
-	<!-- TAGS -->
-	<div {@attach tagMenuShown && dismissable(() => (tagMenuShown = false))}>
-		<button
-			class="plain other tag"
-			onclick={() => {
-				tagMenuShown = !tagMenuShown;
-			}}
-			use:tooltip={{ text: "Tags", pos: "bot", condition: !tagMenuShown }}
-			bind:this={tagMenuBtn}
+	<div class="group menus">
+		<div
+			{@attach detailedMenuShown &&
+				dismissable(() => (detailedMenuShown = false))}
 		>
-			<Icon i="tag" />
-		</button>
-		{#if tagMenuShown}
-			<TagMenu
-				onTagClick={(tag) => {
-					goto(resolve(`/tag/${tag.id}`), { replaceState: inSection() });
-					tagMenuShown = false;
+			<button
+				class="plain other detailedView"
+				onclick={() => {
+					detailedMenuShown = !detailedMenuShown;
 				}}
-				showManageBtn={true}
-				trackEl={tagMenuBtn}
-				offsetPosForScroll={false}
-			/>
-		{/if}
-	</div>
+				use:tooltip={{
+					text: "Detailed View",
+					pos: "bot",
+					condition: !detailedMenuShown,
+				}}
+				bind:this={detailedMenuBtn}
+			>
+				<Icon i="eye" />
+			</button>
+			{#if detailedMenuShown}
+				<DetailedMenu trackEl={detailedMenuBtn} offsetPosForScroll={false} />
+			{/if}
+		</div>
 
-	<!-- DISCOVER -->
-	<div>
-		<button
-			class="plain other discover"
-			onclick={() => goSection("/discover")}
-			use:tooltip={{ text: "Discover", pos: "bot" }}
-		>
-			<Icon i="compass" wh={26} />
-		</button>
-	</div>
+		<!-- TAGS -->
+		<div {@attach tagMenuShown && dismissable(() => (tagMenuShown = false))}>
+			<button
+				class="plain other tag"
+				onclick={() => {
+					tagMenuShown = !tagMenuShown;
+				}}
+				use:tooltip={{ text: "Tags", pos: "bot", condition: !tagMenuShown }}
+				bind:this={tagMenuBtn}
+			>
+				<Icon i="tag" />
+			</button>
+			{#if tagMenuShown}
+				<TagMenu
+					onTagClick={(tag) => {
+						goto(resolve(`/tag/${tag.id}`), { replaceState: inSection() });
+						tagMenuShown = false;
+					}}
+					showManageBtn={true}
+					trackEl={tagMenuBtn}
+					offsetPosForScroll={false}
+				/>
+			{/if}
+		</div>
 
-	<!-- Fork: In Theatres and Live shows, so the home page needn't carry
-	     links that leave it. -->
-	<div>
-		<button
-			class="plain other"
-			onclick={() => goSection("/intheatres")}
-			use:tooltip={{ text: "In Theatres", pos: "bot" }}
+		<!-- FOLLOWING -->
+		<div
+			{@attach followingMenuShown &&
+				dismissable(() => (followingMenuShown = false))}
 		>
-			<Icon i="ticket" wh={24} />
-		</button>
-	</div>
-	<div>
-		<button
-			class="plain other"
-			onclick={() => goSection("/live")}
-			use:tooltip={{ text: "Live shows", pos: "bot" }}
-		>
-			<Icon i="stage" wh={24} />
-		</button>
-	</div>
-	<!-- FOLLOWING -->
-	<div
-		{@attach followingMenuShown &&
-			dismissable(() => (followingMenuShown = false))}
-	>
-		<button
-			class="plain other following"
-			onclick={() => {
-				followingMenuShown = !followingMenuShown;
-			}}
-			use:tooltip={{
-				text: "Following",
-				pos: "bot",
-				condition: !followingMenuShown,
-			}}
-			bind:this={followingMenuBtn}
-		>
-			<Icon i="people" wh={26} />
-		</button>
-		{#if followingMenuShown}
-			<FollowingMenu
-				close={() => (followingMenuShown = false)}
-				trackEl={followingMenuBtn}
-				offsetPosForScroll={false}
-			/>
-		{/if}
-	</div>
+			<button
+				class="plain other following"
+				onclick={() => {
+					followingMenuShown = !followingMenuShown;
+				}}
+				use:tooltip={{
+					text: "Following",
+					pos: "bot",
+					condition: !followingMenuShown,
+				}}
+				bind:this={followingMenuBtn}
+			>
+				<Icon i="people" wh={26} />
+			</button>
+			{#if followingMenuShown}
+				<FollowingMenu
+					close={() => (followingMenuShown = false)}
+					trackEl={followingMenuBtn}
+					offsetPosForScroll={false}
+				/>
+			{/if}
+		</div>
 
-	<!-- FACE -->
-	<div {@attach faceMenuShown && dismissable(() => (faceMenuShown = false))}>
-		<button
-			class="plain face"
-			onclick={() => {
-				faceMenuShown = !faceMenuShown;
-			}}
-			bind:this={faceMenuBtn}>:)</button
-		>
-		{#if faceMenuShown}
-			<FaceMenu trackEl={faceMenuBtn} offsetPosForScroll={false} />
-		{/if}
+		<!-- FACE -->
+		<div {@attach faceMenuShown && dismissable(() => (faceMenuShown = false))}>
+			<button
+				class="plain face"
+				onclick={() => {
+					faceMenuShown = !faceMenuShown;
+				}}
+				bind:this={faceMenuBtn}>:)</button
+			>
+			{#if faceMenuShown}
+				<FaceMenu trackEl={faceMenuBtn} offsetPosForScroll={false} />
+			{/if}
+		</div>
 	</div>
 </div>
 
 <style lang="scss">
 	.ctr {
 		display: flex;
-		flex-flow: row;
+		// Fork: the groups share a row when they fit; otherwise the menus go
+		// on top and the pages below (wrap-reverse), as on a phone.
+		flex-flow: row wrap-reverse;
 		justify-content: end;
-		gap: 10px;
+		gap: 6px 24px;
 		align-items: center;
 
-		& > div {
+		.group {
+			display: flex;
+			flex-flow: row nowrap;
+			gap: 10px;
+			align-items: center;
+		}
+
+		.group > div {
 			width: 30px;
 			height: 30px;
 			display: flex;
@@ -195,6 +254,22 @@
 					stroke-width: 30px;
 					stroke-linejoin: round;
 				}
+			}
+		}
+
+		// Where you are: a short bar under the page's icon.
+		button[data-active="true"] {
+			position: relative;
+
+			&::after {
+				content: "";
+				position: absolute;
+				left: 6px;
+				right: 6px;
+				bottom: -5px;
+				height: 3px;
+				border-radius: 2px;
+				background-color: $text-color;
 			}
 		}
 

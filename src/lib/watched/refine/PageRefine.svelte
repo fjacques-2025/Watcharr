@@ -4,6 +4,13 @@
 	import FilterMenu from "./FilterMenu.svelte";
 	import dismissable from "@/lib/attachments/dismissable.svelte";
 
+	interface Props {
+		/** Fork: see FilterMenu. */
+		hideType?: boolean;
+	}
+
+	let { hideType = false }: Props = $props();
+
 	let filterMenuShown = $state(false);
 	let sortMenuShown = $state(false);
 
@@ -40,7 +47,7 @@
 		</button>
 
 		{#if filterMenuShown}
-			<FilterMenu trackEl={filterBtn} />
+			<FilterMenu trackEl={filterBtn} {hideType} />
 		{/if}
 	</div>
 </div>
