@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { onDestroy, onMount } from "svelte";
 	import { resolve } from "$app/paths";
+	import { tmdbPersonRoute } from "@/lib/util/helpers";
+	import { onDestroy, onMount } from "svelte";
 	import type { LivePersonSummary, TmdbPersonCandidate } from "@/types";
 	import TmdbCandidate from "./TmdbCandidate.svelte";
 	import { listPeople, searchTmdbPeople, type ArtistPick } from "./api";
@@ -188,7 +189,11 @@
 				{
 					const o = active >= 0 ? options[active] : undefined;
 					if (o?.kind === "tmdb" && (ev.ctrlKey || ev.metaKey))
-						window.open(resolve(`/person/${o.p.tmdbId}`), "_blank", "noopener");
+						window.open(
+							resolve(tmdbPersonRoute(o.p.tmdbId)),
+							"_blank",
+							"noopener",
+						);
 					else if (o) pick(o);
 					else close();
 				}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
+	import { tmdbPersonRoute } from "@/lib/util/helpers";
 	import Icon from "@/lib/Icon.svelte";
 	import type { TmdbPersonCandidate } from "@/types";
 
@@ -47,7 +48,7 @@
      the Tab order (the list closes when the input loses focus). -->
 <a
 	class="check"
-	href={resolve(`/person/${c.tmdbId}`)}
+	href={resolve(tmdbPersonRoute(c.tmdbId))}
 	target="_blank"
 	rel="noopener"
 	tabindex="-1"

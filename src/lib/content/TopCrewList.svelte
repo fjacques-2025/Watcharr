@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
+	import { tmdbPersonRoute } from "@/lib/util/helpers";
 	import type { TMDBContentCreditsCrew } from "@/types";
 
 	interface Props {
@@ -12,7 +13,7 @@
 <div class="creators">
 	{#each topCrew as crew (crew.credit_id)}
 		<div>
-			<a href={resolve(`/person/${crew.id}`)}>{crew.name}</a>
+			<a href={resolve(tmdbPersonRoute(crew.id))}>{crew.name}</a>
 			<span>{crew.job}</span>
 		</div>
 	{/each}

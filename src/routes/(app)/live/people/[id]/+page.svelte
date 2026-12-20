@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
+	import { tmdbPersonRoute } from "@/lib/util/helpers";
 	import { page } from "$app/state";
 	import BackButton from "@/lib/generic/BackButton.svelte";
 	import Error from "@/lib/Error.svelte";
@@ -213,7 +214,7 @@
 
 			<div class="tmdb">
 				{#if person.tmdbPersonId}
-					<a href={resolve(`/person/${person.tmdbPersonId}`)}>
+					<a href={resolve(tmdbPersonRoute(person.tmdbPersonId))}>
 						<Icon i="person" wh={16} /> Open in Watcharr
 					</a>
 					<button

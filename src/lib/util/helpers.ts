@@ -271,3 +271,11 @@ export function mouseOverEl(el?: HTMLElement) {
 	}
 	return el.matches(":hover");
 }
+
+/**
+ * Route to a TMDB person's page, for `resolve()`. The page takes the id as a
+ * query param since it also shows OpenLibrary authors.
+ */
+export function tmdbPersonRoute(id: number | string) {
+	return `/person?id=${id}&from=tmdb` as "/person";
+}
