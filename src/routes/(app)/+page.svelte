@@ -6,6 +6,8 @@
 		data: unknown[];
 		page: number;
 		pageMax: number;
+		totalResults: number;
+		hiddenResults: number;
 		scrollY: number;
 		key: string;
 	} | null = null;
@@ -26,6 +28,7 @@
 	import infScroll from "@/lib/util/infScroll";
 	import paginatedLoader from "@/lib/util/paginatedLoader.svelte";
 	import RefinePageTitle from "@/lib/watched/refine/RefinePageTitle.svelte";
+	import ActiveRefiners from "@/lib/watched/refine/ActiveRefiners.svelte";
 	import {
 		clearActiveFilters,
 		setWatchedListMode,
@@ -47,6 +50,9 @@
 				data: dataLoader.state.data,
 				page: dataLoader.state.page,
 				pageMax: dataLoader.state.pageMax,
+				// The title's count badge reads these.
+				totalResults: dataLoader.state.totalResults,
+				hiddenResults: dataLoader.state.hiddenResults,
 				scrollY: window.scrollY,
 				key: JSON.stringify(store.sortAndFiltersForQueryParams),
 			};
@@ -112,6 +118,8 @@
 				dataLoader.state.data = applyContentUpdates(listCache.data as Media[]);
 				dataLoader.state.page = listCache.page;
 				dataLoader.state.pageMax = listCache.pageMax;
+				dataLoader.state.totalResults = listCache.totalResults;
+				dataLoader.state.hiddenResults = listCache.hiddenResults;
 				restoreScrollTo(listCache.scrollY);
 				return;
 			}
@@ -159,47 +167,51 @@
 	title="Your List"
 	totalResults={dataLoader.state.totalResults}
 	hiddenResults={dataLoader.state.hiddenResults}
-></RefinePageTitle>
+>
+	{#snippet middle()}
+		<div class="type-toggle">
+			<div class="segments">
+				<button
+					class="plain"
+					data-active={!store.activeFilters?.type?.length}
+					onclick={() => setWatchedListMode("all")}
+				>
+					All
+				</button>
+				<button
+					class="plain"
+					data-active={isTypeOnly("tv")}
+					onclick={() => setWatchedListMode("tv")}
+				>
+					<Icon i="tv" wh={18} /> TV Shows
+				</button>
+				<button
+					class="plain"
+					data-active={isTypeOnly("movie")}
+					onclick={() => setWatchedListMode("movie")}
+				>
+					<Icon i="film" wh={18} /> Movies
+				</button>
+				<button
+					class="plain"
+					data-active={isTypeOnly("book")}
+					onclick={() => setWatchedListMode("book")}
+				>
+					<Icon i="book" wh={18} /> Books
+				</button>
+			</div>
+			<!-- Only what departs from the defaults: the segments already say the
+			     type, and Date Added is what you get unless you choose. -->
+			<ActiveRefiners compact />
+		</div>
+	{/snippet}
+</RefinePageTitle>
 
-<div class="type-toggle">
-	<div class="segments">
-		<button
-			class="plain"
-			data-active={!store.activeFilters?.type?.length}
-			onclick={() => setWatchedListMode("all")}
-		>
-			All
-		</button>
-		<button
-			class="plain"
-			data-active={isTypeOnly("tv")}
-			onclick={() => setWatchedListMode("tv")}
-		>
-			<Icon i="tv" wh={18} /> TV Shows
-		</button>
-		<button
-			class="plain"
-			data-active={isTypeOnly("movie")}
-			onclick={() => setWatchedListMode("movie")}
-		>
-			<Icon i="film" wh={18} /> Movies
-		</button>
+<!-- Up Next is episodes, so only where shows are listed. -->
+{#if !isTypeOnly("movie") && !isTypeOnly("book")}
+	<div class="up-next">
+		<UpNext />
 	</div>
-	<!-- Not a fourth segment: the ones above filter your list, this one leaves
-	     the page. Kept detached (and stateless) so the shape says so. -->
-	<a class="intheatres" href={resolve("/intheatres")}>
-		<Icon i="ticket" wh={18} /> In Theatres
-		<Icon i="chevron" facing="right" wh={13} />
-	</a>
-	<!-- Fork-only, like In Theatres: same detached link shape, same reason. -->
-	<a class="intheatres" href={resolve("/live")}>
-		<Icon i="calendar" wh={18} /> Live shows
-		<Icon i="chevron" facing="right" wh={13} />
-	</a>
-</div>
-
-{#if !isTypeOnly("movie")}
-	<UpNext />
 {/if}
 
 <PosterList>
@@ -256,55 +268,34 @@
 {/if} -->
 
 <style lang="scss">
+	// Breathing room under the title row, which no longer has our type row
+	// below it.
+	.up-next {
+		margin-top: 20px;
+	}
+
 	.type-toggle {
 		display: flex;
 		flex-flow: row;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 10px 26px;
+		gap: 6px 14px;
 		justify-content: center;
-		// Right under upstream's page title (Your List, sort and filter), which
-		// now sits between this row and the nav.
-		margin: 6px auto 15px auto;
 
 		.segments {
 			display: flex;
 			flex-flow: row;
 			flex-wrap: wrap;
-			gap: 10px;
-			justify-content: center;
-		}
-
-		.intheatres {
-			display: flex;
-			flex-flow: row;
-			align-items: center;
 			gap: 6px;
-			padding: 8px 12px;
-			border-radius: 8px;
-			font-size: 14px;
-			font-weight: bold;
-			text-decoration: none;
-			opacity: 0.75;
-			color: $text-color;
-			fill: $text-color;
-			transition:
-				opacity 150ms ease,
-				background-color 150ms ease;
-
-			&:hover,
-			&:focus-visible {
-				opacity: 1;
-				background-color: $accent-color;
-			}
+			justify-content: center;
 		}
 
 		button {
 			display: flex;
 			flex-flow: row;
 			align-items: center;
-			gap: 8px;
-			padding: 8px 14px;
+			gap: 6px;
+			padding: 6px 12px;
 			border-radius: 8px;
 			font-size: 14px;
 			color: $text-color;

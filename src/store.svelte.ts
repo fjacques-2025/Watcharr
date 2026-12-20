@@ -18,13 +18,13 @@ type ActiveSort = [Sorts, string | undefined] | [];
 
 export const defaultSort: ActiveSort = [Sorts.DateAdded, "DOWN"];
 
-export type WatchedListMode = "all" | "tv" | "movie";
+export type WatchedListMode = "all" | "tv" | "movie" | "book";
+
+const singleTypeModes: WatchedListMode[] = ["tv", "movie", "book"];
 
 /** Type filter array for a given view mode. */
 export function typeForMode(mode: WatchedListMode): string[] {
-	if (mode === "tv") return ["tv"];
-	if (mode === "movie") return ["movie"];
-	return [];
+	return mode === "all" ? [] : [mode];
 }
 
 /**
@@ -33,8 +33,8 @@ export function typeForMode(mode: WatchedListMode): string[] {
  */
 function modeOf(type: string[] | undefined): WatchedListMode | undefined {
 	if (!type?.length) return "all";
-	if (type.length === 1 && type[0] === "tv") return "tv";
-	if (type.length === 1 && type[0] === "movie") return "movie";
+	const mode = type[0] as WatchedListMode;
+	if (type.length === 1 && singleTypeModes.includes(mode)) return mode;
 	return undefined;
 }
 
@@ -79,8 +79,13 @@ const _store: Store = $state({
 	notifications: [],
 	activeSort: defaultSort,
 	activeFilters: { type: [], status: [], meta: {} },
-	filterModes: { all: [], tv: [], movie: [] },
-	sortModes: { all: defaultSort, tv: defaultSort, movie: defaultSort },
+	filterModes: { all: [], tv: [], movie: [], book: [] },
+	sortModes: {
+		all: defaultSort,
+		tv: defaultSort,
+		movie: defaultSort,
+		book: defaultSort,
+	},
 	appTheme: "system",
 	sortAndFiltersForQueryParams: {},
 	importedList: undefined,
@@ -362,7 +367,13 @@ function rehydrateStoreModes() {
 	try {
 		const fm = localStorage.getItem("filterModes");
 		if (fm) {
-			_store.filterModes = { all: [], tv: [], movie: [], ...JSON.parse(fm) };
+			_store.filterModes = {
+				all: [],
+				tv: [],
+				movie: [],
+				book: [],
+				...JSON.parse(fm),
+			};
 		}
 		const sm = localStorage.getItem("sortModes");
 		if (sm) {
@@ -370,6 +381,7 @@ function rehydrateStoreModes() {
 				all: defaultSort,
 				tv: defaultSort,
 				movie: defaultSort,
+				book: defaultSort,
 				...JSON.parse(sm),
 			};
 		}

@@ -79,6 +79,26 @@
 		</button>
 	</div>
 
+	<!-- Fork: In Theatres and Live shows, so the home page needn't carry
+	     links that leave it. -->
+	<div>
+		<button
+			class="plain other"
+			onclick={() => goto(resolve("/intheatres"))}
+			use:tooltip={{ text: "In Theatres", pos: "bot" }}
+		>
+			<Icon i="ticket" wh={24} />
+		</button>
+	</div>
+	<div>
+		<button
+			class="plain other"
+			onclick={() => goto(resolve("/live"))}
+			use:tooltip={{ text: "Live shows", pos: "bot" }}
+		>
+			<Icon i="calendar" wh={24} />
+		</button>
+	</div>
 	<!-- FOLLOWING -->
 	<div
 		{@attach followingMenuShown &&
