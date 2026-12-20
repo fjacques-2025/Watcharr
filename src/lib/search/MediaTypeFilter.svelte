@@ -12,10 +12,18 @@
 		 * watch — searching a person to reach their credits still makes sense.
 		 */
 		hidePeople?: boolean;
+		/** Fork: drop Books where there's nothing to show for them (Discover). */
+		hideBooks?: boolean;
 		onChange: (nowActive: FilterType) => void;
 	}
 
-	let { active, disabled, hidePeople = false, onChange }: Props = $props();
+	let {
+		active,
+		disabled,
+		hidePeople = false,
+		hideBooks = false,
+		onChange,
+	}: Props = $props();
 </script>
 
 <div class:disabled>
@@ -33,13 +41,15 @@
 	>
 		<Icon i="tv" wh={20} /> TV Shows
 	</button>
-	<button
-		class="plain"
-		data-active={active === "book"}
-		onclick={() => onChange("book")}
-	>
-		<Icon i="book" wh={20} /> Books
-	</button>
+	{#if !hideBooks}
+		<button
+			class="plain"
+			data-active={active === "book"}
+			onclick={() => onChange("book")}
+		>
+			<Icon i="book" wh={20} /> Books
+		</button>
+	{/if}
 	{#if store.serverFeatures?.games}
 		<button
 			class="plain"

@@ -23,7 +23,6 @@
 	import Error from "@/lib/Error.svelte";
 	import PersonPoster from "@/lib/poster/PersonPoster.svelte";
 	import FilterDropDown from "./FilterDropDown.svelte";
-	import BackButton from "@/lib/generic/BackButton.svelte";
 	import { resolve } from "$app/paths";
 
 	const scroll = infScroll({ callback: onScrollToBottom });
@@ -44,7 +43,9 @@
 
 	let discoverType: SearchType | undefined = $derived.by(() => {
 		const t = page.url.searchParams.get("type");
-		if (t) {
+		// Fork: no book discovery (upstream has none either), so an old
+		// `type=book` link falls back to the mixed trending list.
+		if (t && t !== SearchType.book) {
 			return t as SearchType;
 		}
 		return SearchType.multi;
@@ -117,15 +118,13 @@
 
 <div class="content">
 	<div class="inner">
-		<div class="back">
-			<BackButton />
-		</div>
 		<PageTitle title="Discover">
 			<div class="pagetitle-mediatypefilter">
 				<MediaTypeFilter
 					active={discoverType}
 					disabled={false}
 					hidePeople
+					hideBooks
 					onChange={(nowActive) => {
 						// Reset discoverFilter as we change type filter
 						// to avoid going into new type filter with unsupported
@@ -195,11 +194,6 @@
 </div>
 
 <style lang="scss">
-	/* Align with PageTitle, which carries its own 15px side margin. */
-	.back {
-		margin: 0 15px;
-	}
-
 	.pagetitle-mediatypefilter {
 		@media screen and (max-width: 745px) {
 			width: 100%;
